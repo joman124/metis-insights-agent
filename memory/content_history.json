@@ -50,5 +50,23 @@
     "href": "insights/the-offsite-that-changed-nothing.html",
     "status": "published",
     "consent": "not_applicable"
+  },
+  {
+    "title": "The unaddressed top performer sets the standard",
+    "date": "2026-11-30",
+    "pillar": "Team Dynamics & Culture Engineering",
+    "format": "field_note",
+    "href": "insights/the-unaddressed-top-performer-sets-the-standard.html",
+    "status": "published",
+    "consent": "not_applicable"
+  },
+  {
+    "title": "Where the Disagreement Went",
+    "date": "2026-11-30",
+    "pillar": "Team Dynamics & Culture Engineering",
+    "format": "essay",
+    "href": "insights/where-the-disagreement-went.html",
+    "status": "published",
+    "consent": "not_applicable"
   }
 ]
