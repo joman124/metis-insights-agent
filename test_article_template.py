@@ -114,6 +114,22 @@ def test_essay_cta_links_the_call():
     print("[OK] essay CTA: links the booking call with the site-wide label")
 
 
+def test_cta_self_check_line_above_button():
+    html = site_builder.render_article(ENTRY)
+    cta = html[html.index('<section class="art-cta">'):]
+    check = cta.index('class="art-cta-check"')
+    book = cta.index('class="art-cta-book"')
+    assert check < book, "the self-check line sits above the booking button"
+    line = cta[check:book]
+    assert 'href="../self-check.html">Leadership self-check</a>' in line
+    assert "including Team Dynamics &amp; Culture Engineering, the one this essay sits under" in line
+    assert 'href="%s"' % site_builder.BOOKING_URL in cta[book:]
+    assert "Book a free call" in cta[book:], "the button keeps its label"
+    bare = site_builder.render_article(dict(ENTRY, pillar=""))
+    assert "two for each pillar. It takes" in bare, "no dangling clause without a pillar"
+    print("[OK] essay CTA: self-check line with the pillar, above the booking button")
+
+
 if __name__ == "__main__":
     test_firm_byline()
     test_no_contact_details()
@@ -122,4 +138,5 @@ if __name__ == "__main__":
     test_degrades_without_slug_or_topic()
     test_publisher_stores_firm_byline()
     test_essay_cta_links_the_call()
+    test_cta_self_check_line_above_button()
     print("\nAll article-template tests passed.")

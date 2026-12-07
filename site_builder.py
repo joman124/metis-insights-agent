@@ -201,6 +201,7 @@ _ARTICLE_TEMPLATE = """<!doctype html>
           </div>
           <p>This %%FORMAT_NOUN%% comes out of the work we do with organizations and the leaders inside them. A free 30-minute conversation is the easiest way to find out whether we can help.</p>
         </div>
+        <p class="art-cta-check" style="margin:0 0 16px;max-width:60ch">Not ready for a call? Start with the <a href="../self-check.html">Leadership self-check</a>: ten statements, two for each pillar%%CHECK_PILLAR%%. It takes a few minutes, is scored in your browser, and nothing is sent.</p>
         <p class="art-cta-book" style="margin:0 0 28px"><a class="btn btn--primary" href="%%BOOKING%%" target="_blank" rel="noopener" data-calendly>Book a free call %%ARROW%%</a></p>
         <div class="crosssell">
           <a href="../businesses.html"><span><span class="k">For Businesses</span><span class="t">Bring this into your leadership team</span></span><span class="arr">%%ARROW%%</span></a>
@@ -353,10 +354,17 @@ def render_article(entry: dict) -> str:
     topic = entry.get("topic", "")
     url = SITE_URL + "/insights/" + slug
     published = entry.get("published_date") or ""
+    pillar = entry.get("pillar", "")
+    # ponytail: self-check.html takes no ?pillar= parameter yet, so the line
+    # names the pillar instead of pre-selecting it; add the param here once
+    # the page reads one.
+    check_pillar = (", including %s, the one this %s sits under"
+                    % (_escape(pillar), format_noun)) if pillar else ""
     replacements = {
         "%%TITLE%%": _escape(title),
         "%%DEK%%": _escape(entry.get("dek") or ""),
-        "%%PILLAR%%": _escape(entry.get("pillar", "")),
+        "%%PILLAR%%": _escape(pillar),
+        "%%CHECK_PILLAR%%": check_pillar,
         "%%TOPIC%%": _escape(topic),
         "%%CHIP%%": _escape(_CHIP.get(topic, "Insights")),
         "%%SLUG%%": _escape(slug),
