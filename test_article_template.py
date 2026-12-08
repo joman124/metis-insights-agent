@@ -121,12 +121,14 @@ def test_cta_self_check_line_above_button():
     book = cta.index('class="art-cta-book"')
     assert check < book, "the self-check line sits above the booking button"
     line = cta[check:book]
-    assert 'href="../self-check.html">Leadership self-check</a>' in line
+    assert 'href="../self-check.html?pillar=teams">Leadership self-check</a>' in line,         "links with the topic key, not the pillar display name"
     assert "including Team Dynamics &amp; Culture Engineering, the one this essay sits under" in line
     assert 'href="%s"' % site_builder.BOOKING_URL in cta[book:]
     assert "Book a free call" in cta[book:], "the button keeps its label"
     bare = site_builder.render_article(dict(ENTRY, pillar=""))
     assert "two for each pillar. It takes" in bare, "no dangling clause without a pillar"
+    plain = site_builder.render_article(dict(ENTRY, topic=""))
+    assert 'href="../self-check.html">Leadership self-check</a>' in plain,         "no topic: plain self-check link"
     print("[OK] essay CTA: self-check line with the pillar, above the booking button")
 
 
