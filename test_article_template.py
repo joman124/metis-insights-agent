@@ -21,6 +21,7 @@ ENTRY = {
     "format": "essay", "read_time": "5 min read", "published_date": "2026-08-02",
     "body_html": "<p>First paragraph.</p>\n        <p>Second.</p>",
 }
+ENTRY_SLUG = ENTRY["slug"]
 
 
 def test_firm_byline():
@@ -107,7 +108,8 @@ def test_essay_cta_links_the_call():
     # t115: the end-of-essay block promises a free call, so it must link to it.
     html = site_builder.render_article(ENTRY)
     cta = html.split('<section class="art-cta">', 1)[1].split("</section>", 1)[0]
-    assert 'href="%s"' % site_builder.BOOKING_URL in cta, "essay CTA must link the booking call"
+    tagged = site_builder.BOOKING_URL + "?utm_source=metisag&amp;utm_content=" + ENTRY_SLUG
+    assert 'href="%s"' % tagged in cta, "essay CTA must link the booking call, tagged with its page"
     assert "Book a free call" in cta
     for old in ("Book a call", "Book a free conversation"):
         assert old not in html, "one label for the discovery call: %r" % old
@@ -123,13 +125,28 @@ def test_cta_self_check_line_above_button():
     line = cta[check:book]
     assert 'href="../self-check.html?pillar=teams">Leadership self-check</a>' in line,         "links with the topic key, not the pillar display name"
     assert "including Team Dynamics &amp; Culture Engineering, the one this essay sits under" in line
-    assert 'href="%s"' % site_builder.BOOKING_URL in cta[book:]
+    assert 'href="%s?utm_source=metisag&amp;utm_content=%s"' % (
+        site_builder.BOOKING_URL, ENTRY_SLUG) in cta[book:]
     assert "Book a free call" in cta[book:], "the button keeps its label"
     bare = site_builder.render_article(dict(ENTRY, pillar=""))
     assert "two for each pillar. It takes" in bare, "no dangling clause without a pillar"
     plain = site_builder.render_article(dict(ENTRY, topic=""))
     assert 'href="../self-check.html">Leadership self-check</a>' in plain,         "no topic: plain self-check link"
     print("[OK] essay CTA: self-check line with the pillar, above the booking button")
+
+
+def test_every_booking_link_tagged_with_page():
+    # t425: each booking link carries utm_source=metisag and the page slug, so
+    # Calendly shows which essay sent a booking. Labels stay as they are.
+    from voice_profile import append_cta
+    body = site_builder.paragraphs_html(append_cta("The body."))
+    html = site_builder.render_article(dict(ENTRY, body_html=body))
+    base = site_builder.BOOKING_URL
+    tagged = 'href="%s?utm_source=metisag&amp;utm_content=%s"' % (base, ENTRY_SLUG)
+    assert 'href="%s"' % base not in html, "no untagged booking link left"
+    assert html.count(tagged) == 5, "header x2, essay CTA, footer, body CTA"
+    assert html.count("Book a free call") == 4, "labels unchanged"
+    print("[OK] booking links: all tagged with utm_source=metisag and the page slug")
 
 
 if __name__ == "__main__":
@@ -141,4 +158,5 @@ if __name__ == "__main__":
     test_publisher_stores_firm_byline()
     test_essay_cta_links_the_call()
     test_cta_self_check_line_above_button()
+    test_every_booking_link_tagged_with_page()
     print("\nAll article-template tests passed.")
