@@ -31,6 +31,12 @@ BYLINE_ROLE = "Insights"
 
 SITE_URL = "https://www.metisag.com"
 BOOKING_URL = "https://calendly.com/jomansoor/30min"
+
+
+def booking_url(slug: str) -> str:
+    """BOOKING_URL tagged with the page it sits on, so Calendly records which
+    essay or note sent a booking (Calendar page > Filter > Tracking IDs)."""
+    return BOOKING_URL + "?utm_source=metisag&utm_content=" + quote(slug, safe="")
 _CHIP = {p["key"]: p["chip"] for p in PILLARS}
 _MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
            "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
@@ -381,7 +387,7 @@ def render_article(entry: dict) -> str:
         "%%QURL%%": quote(url, safe=""),
         "%%QTITLE%%": quote(title, safe=""),
         "%%SITE%%": SITE_URL,
-        "%%BOOKING%%": BOOKING_URL,
+        "%%BOOKING%%": _escape(booking_url(slug)),
         "%%ARROW%%": _ARROW,
         "%%YEAR%%": str(date.today().year),
         "%%JSONLD%%": _json_ld(entry, url),
@@ -391,4 +397,7 @@ def render_article(entry: dict) -> str:
         html = html.replace(token, value)
     # The body goes in last, so text inside it that happens to look like a
     # %%TOKEN%% is never substituted.
-    return html.replace("%%BODY%%", entry.get("body_html", ""))
+    # The CTA paragraph's auto-linked booking URL gets the same page tag.
+    body = entry.get("body_html", "").replace(
+        'href="%s"' % BOOKING_URL, 'href="%s"' % _escape(booking_url(slug)))
+    return html.replace("%%BODY%%", body)
