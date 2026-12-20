@@ -129,6 +129,16 @@ Open follow-ups: real voice samples in `voice_reference/`; wiring real reader
 analytics into `memory/engagement_data.json` (the Analyst reads it but nothing
 writes it yet); an email newsletter (deferred until there is a list).
 
+## Diagrams and explainers (archify)
+
+`.claude/skills/archify` (and `archify-pr` for pull requests) turns an idea, a
+framework, a document or this codebase into one standalone interactive HTML
+diagram or one-page explainer. It is a third-party skill copied at a pinned
+version: never edit it; `.claude/skills/VENDORED.md` says how to update it.
+Diagrams worth keeping go in `docs/diagrams/`. A diagram is an internal working
+file: anything client-facing follows the voice rule above, and nothing goes on
+metisag.com without John's approval.
+
 ## Working relationship
 
 John engages directly with critique and makes clear decisions. Honest
