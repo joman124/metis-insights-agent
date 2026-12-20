@@ -26,3 +26,6 @@ env/
 # Editor
 .vscode/
 .idea/
+
+# archify working files (diagrams worth keeping go in docs/diagrams/)
+.archify/
